@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=no"
+    />
+    <title>Complete Auth System | Login & Register with 2FA</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="animated-bg"></div>
+
+    <div class="auth-container">
+      <div class="auth-card">
+        <div class="auth-header">
+          <h2 id="formTitle">Welcome Back</h2>
+          <div class="toggle-buttons">
+            <button class="toggle-btn active" onclick="switchForm('login')">
+              Login
+            </button>
+            <button class="toggle-btn" onclick="switchForm('register')">
+              Register
+            </button>
+          </div>
+        </div>
+
+        <div id="loginForm" class="form active">
+          <form id="loginFormElement">
+            <div class="input-group">
+              <label>Email Address</label>
+              <div class="input-wrapper">
+                <input
+                  type="email"
+                  id="loginEmail"
+                  placeholder="Enter your email"
+                  required
+                />
+              </div>
+              <div class="error-msg" id="loginEmailError"></div>
+            </div>
+
+            <div class="input-group">
+              <label>Password</label>
+              <div class="input-wrapper">
+                <input
+                  type="password"
+                  id="loginPassword"
+                  placeholder="Enter your password"
+                  required
+                />
+                <i
+                  class="fa-solid fa-eye-slash toggle-password"
+                  onclick="togglePassword('loginPassword', this)"
+                ></i>
+              </div>
+              <div class="error-msg" id="loginPasswordError"></div>
+            </div>
+
+            <div class="captcha-container" id="loginCaptcha">
+              <div class="captcha-display">
+                <span class="captcha-code" id="loginCaptchaCode">X7K9P</span>
+                <button
+                  type="button"
+                  class="captcha-refresh"
+                  onclick="refreshCaptcha('login')"
+                >
+                  <i class="fa-solid fa-rotate-right"></i> Refresh
+                </button>
+              </div>
+              <input
+                type="text"
+                class="captcha-input"
+                id="loginCaptchaInput"
+                placeholder="Enter CAPTCHA code"
+                required
+              />
+              <div class="error-msg" id="loginCaptchaError"></div>
+            </div>
+
+            <div class="twofa-section" id="twofaSection">
+              <label>📱 Enter 6-digit code (demo: 123456)</label>
+              <div class="otp-inputs">
+                <input
+                  type="text"
+                  maxlength="1"
+                  class="otp-input"
+                  data-otp-index="0"
+                />
+                <input
+                  type="text"
+                  maxlength="1"
+                  class="otp-input"
+                  data-otp-index="1"
+                />
+                <input
+                  type="text"
+                  maxlength="1"
+                  class="otp-input"
+                  data-otp-index="2"
+                />
+                <input
+                  type="text"
+                  maxlength="1"
+                  class="otp-input"
+                  data-otp-index="3"
+                />
+                <input
+                  type="text"
+                  maxlength="1"
+                  class="otp-input"
+                  data-otp-index="4"
+                />
+                <input
+                  type="text"
+                  maxlength="1"
+                  class="otp-input"
+                  data-otp-index="5"
+                />
+              </div>
+              <div class="error-msg" id="otpError"></div>
+            </div>
+
+            <div class="social-login">
+              <p>Or continue with</p>
+              <div class="social-icons">
+                <div class="social-icon" onclick="socialLogin('google')">
+                  <i class="fab fa-google"></i>
+                </div>
+                <div class="social-icon" onclick="socialLogin('facebook')">
+                  <i class="fab fa-facebook-f"></i>
+                </div>
+                <div class="social-icon" onclick="socialLogin('github')">
+                  <i class="fab fa-github"></i>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary">Sign In</button>
+          </form>
+        </div>
+
+        <div id="registerForm" class="form">
+          <form id="registerFormElement">
+            <div class="input-group">
+              <label>Full Name</label>
+              <div class="input-wrapper">
+                <input
+                  type="text"
+                  id="regName"
+                  placeholder="Enter your full name"
+                  required
+                />
+              </div>
+              <div class="error-msg" id="regNameError"></div>
+            </div>
+
+            <div class="input-group">
+              <label>Email Address</label>
+              <div class="input-wrapper">
+                <input
+                  type="email"
+                  id="regEmail"
+                  placeholder="Enter your email"
+                  required
+                />
+              </div>
+              <div class="error-msg" id="regEmailError"></div>
+            </div>
+
+            <div class="input-group">
+              <label>Password</label>
+              <div class="input-wrapper">
+                <input
+                  type="password"
+                  id="regPassword"
+                  placeholder="Create a password"
+                  required
+                  onkeyup="checkPasswordStrength()"
+                />
+                <i
+                  class="fa-solid fa-eye-slash toggle-password"
+                  onclick="togglePassword('regPassword', this)"
+                ></i>
+              </div>
+              <div class="strength-meter">
+                <div class="strength-bar">
+                  <div class="strength-fill" id="strengthFill"></div>
+                </div>
+                <div class="strength-text" id="strengthText">
+                  Enter a password
+                </div>
+              </div>
+              <div class="error-msg" id="regPasswordError"></div>
+            </div>
+
+            <div class="input-group">
+              <label>Confirm Password</label>
+              <div class="input-wrapper">
+                <input
+                  type="password"
+                  id="regConfirmPassword"
+                  placeholder="Confirm your password"
+                  required
+                />
+                <i
+                  class="fa-solid fa-eye-slash toggle-password"
+                  onclick="togglePassword('regConfirmPassword', this)"
+                ></i>
+              </div>
+              <div class="error-msg" id="regConfirmError"></div>
+            </div>
+
+            <div class="captcha-container">
+              <div class="captcha-display">
+                <span class="captcha-code" id="regCaptchaCode">A3F8D</span>
+                <button
+                  type="button"
+                  class="captcha-refresh"
+                  onclick="refreshCaptcha('reg')"
+                >
+                  <i class="fa-solid fa-rotate-right"></i> Refresh
+                </button>
+              </div>
+              <input
+                type="text"
+                class="captcha-input"
+                id="regCaptchaInput"
+                placeholder="Enter CAPTCHA code"
+                required
+              />
+              <div class="error-msg" id="regCaptchaError"></div>
+            </div>
+
+            <div class="social-login">
+              <p>Or sign up with</p>
+              <div class="social-icons">
+                <div class="social-icon" onclick="socialLogin('google')">
+                  <i class="fab fa-google"></i>
+                </div>
+                <div class="social-icon" onclick="socialLogin('facebook')">
+                  <i class="fab fa-facebook-f"></i>
+                </div>
+                <div class="social-icon" onclick="socialLogin('github')">
+                  <i class="fab fa-github"></i>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary">Create Account</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
