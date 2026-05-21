@@ -1,9 +1,167 @@
-let loginCaptchaValue = "X7K9P";
-let regCaptchaValue = "A3F8D";
+// ============ MODERN BEHAVIORAL CAPTCHA ============
+// Tracks human behavior - mouse movements, timing, interactions
+class BehavioralCaptcha {
+  constructor(containerId, scoreInputId, statusId, messageId) {
+    this.containerId = containerId;
+    this.scoreInputId = scoreInputId;
+    this.statusId = statusId;
+    this.messageId = messageId;
+    this.startTime = Date.now();
+    this.mouseMovements = [];
+    this.clicks = 0;
+    this.keyPresses = 0;
+    this.focusEvents = 0;
+    this.scrollEvents = 0;
+    this.verified = false;
+    this.score = 0;
 
+    this.initTracking();
+    this.startAnalysis();
+  }
+
+  initTracking() {
+    // Track mouse movements
+    document.addEventListener("mousemove", (e) => {
+      this.mouseMovements.push({
+        x: e.clientX,
+        y: e.clientY,
+        time: Date.now(),
+      });
+      // Limit array size
+      if (this.mouseMovements.length > 500) {
+        this.mouseMovements.shift();
+      }
+    });
+
+    // Track clicks
+    document.addEventListener("click", () => {
+      this.clicks++;
+    });
+
+    // Track keypresses
+    document.addEventListener("keydown", (e) => {
+      this.keyPresses++;
+    });
+
+    // Track focus events (user interacting with inputs)
+    document.querySelectorAll("input").forEach((input) => {
+      input.addEventListener("focus", () => {
+        this.focusEvents++;
+      });
+    });
+
+    // Track scroll events
+    window.addEventListener("scroll", () => {
+      this.scrollEvents++;
+    });
+  }
+
+  calculateScore() {
+    const timeSpent = Date.now() - this.startTime;
+    const mouseComplexity = this.mouseMovements.length;
+
+    // Calculate unique mouse path complexity
+    let uniquePositions = 0;
+    let lastX = null,
+      lastY = null;
+    for (let move of this.mouseMovements) {
+      if (move.x !== lastX || move.y !== lastY) {
+        uniquePositions++;
+        lastX = move.x;
+        lastY = move.y;
+      }
+    }
+
+    let score = 0;
+
+    // Time spent on page (humans take time)
+    if (timeSpent > 5000) score += 0.2;
+    else if (timeSpent > 3000) score += 0.15;
+    else if (timeSpent > 1000) score += 0.1;
+
+    // Mouse movement complexity (bots have straight lines)
+    if (mouseComplexity > 30) score += 0.2;
+    else if (mouseComplexity > 15) score += 0.15;
+    else if (mouseComplexity > 5) score += 0.1;
+
+    // Unique mouse positions (human movement is organic)
+    if (uniquePositions > 20) score += 0.2;
+    else if (uniquePositions > 10) score += 0.15;
+
+    // User interactions
+    if (this.clicks > 0) score += 0.15;
+    if (this.keyPresses > 5) score += 0.15;
+    if (this.focusEvents > 0) score += 0.1;
+
+    return Math.min(score, 1.0);
+  }
+
+  startAnalysis() {
+    // Analyze every 2 seconds
+    this.interval = setInterval(() => {
+      this.score = this.calculateScore();
+      document.getElementById(this.scoreInputId).value = this.score;
+
+      const statusElement = document.getElementById(this.statusId);
+      const messageElement = document.getElementById(this.messageId);
+
+      if (this.score >= 0.6 && !this.verified) {
+        this.verified = true;
+        statusElement.classList.add("verified");
+        statusElement.innerHTML =
+          '<i class="fa-solid fa-check-circle"></i> <span>Human verified ✓</span>';
+        messageElement.textContent = "Human verified ✓";
+        showToast("✓ Human verification passed", "success");
+        this.stopAnalysis();
+      } else if (this.score < 0.3 && this.score > 0) {
+        statusElement.classList.add("failed");
+        statusElement.innerHTML =
+          '<i class="fa-solid fa-triangle-exclamation"></i> <span>Bot-like behavior detected</span>';
+        messageElement.textContent = "Please interact naturally";
+      } else if (!this.verified && this.score >= 0.3) {
+        statusElement.classList.remove("failed");
+        statusElement.innerHTML =
+          '<i class="fa-solid fa-spinner fa-pulse"></i> <span>Analyzing behavior...</span>';
+        messageElement.textContent = "Verifying you're human...";
+      }
+
+      // Update badge color based on score
+      const badge = document
+        .getElementById(this.containerId)
+        .querySelector(".captcha-badge");
+      if (this.score >= 0.6) {
+        badge.style.color = "#4caf50";
+      } else if (this.score >= 0.3) {
+        badge.style.color = "#ffaa44";
+      } else {
+        badge.style.color = "rgba(255, 255, 255, 0.5)";
+      }
+    }, 2000);
+  }
+
+  stopAnalysis() {
+    if (this.interval) {
+      clearInterval(this.interval);
+    }
+  }
+
+  isVerified() {
+    return this.verified && this.score >= 0.6;
+  }
+
+  getScore() {
+    return this.score;
+  }
+}
+
+// Initialize CAPTCHA instances after DOM loads
+let loginCaptcha, registerCaptcha;
+
+// Store generated values
 let require2FA = false;
 let pendingLoginData = null;
 
+// Switch between login and register
 function switchForm(type) {
   const loginForm = document.getElementById("loginForm");
   const registerForm = document.getElementById("registerForm");
@@ -28,6 +186,7 @@ function switchForm(type) {
   clearAllErrors();
 }
 
+// Toggle password visibility
 function togglePassword(inputId, iconElement) {
   const input = document.getElementById(inputId);
   if (input.type === "password") {
@@ -41,6 +200,7 @@ function togglePassword(inputId, iconElement) {
   }
 }
 
+// Password strength checker
 function checkPasswordStrength() {
   const password = document.getElementById("regPassword").value;
   const fill = document.getElementById("strengthFill");
@@ -84,32 +244,36 @@ function checkPasswordStrength() {
   text.style.color = color;
 }
 
-function generateCaptcha() {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789";
-  let captcha = "";
-  for (let i = 0; i < 5; i++) {
-    captcha += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
-  return captcha;
+// Social login simulation
+function socialLogin(provider) {
+  showToast(
+    `🔐 ${provider.charAt(0).toUpperCase() + provider.slice(1)} login demo - Would redirect to OAuth`,
+    "info",
+  );
 }
 
-function refreshCaptcha(type) {
-  if (type === "login") {
-    loginCaptchaValue = generateCaptcha();
-    document.getElementById("loginCaptchaCode").textContent = loginCaptchaValue;
-    document.getElementById("loginCaptchaInput").value = "";
-  } else {
-    regCaptchaValue = generateCaptcha();
-    document.getElementById("regCaptchaCode").textContent = regCaptchaValue;
-    document.getElementById("regCaptchaInput").value = "";
-  }
+// Show toast message
+function showToast(message, type = "error") {
+  const toast = document.getElementById("toast");
+  toast.textContent = message;
+  toast.className = `toast ${type} show`;
+  setTimeout(() => {
+    toast.classList.remove("show");
+  }, 3000);
 }
 
-function validateCaptcha(type, inputValue) {
-  const expected = type === "login" ? loginCaptchaValue : regCaptchaValue;
-  return inputValue.toUpperCase() === expected;
+function clearAllErrors() {
+  document
+    .querySelectorAll(".error-msg")
+    .forEach((el) => el.classList.remove("show"));
 }
 
+// Email validation
+function validateEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+// OTP input handling
 document.querySelectorAll(".otp-input").forEach((input, index) => {
   input.addEventListener("input", function (e) {
     if (this.value.length === 1 && index < 5) {
@@ -128,32 +292,7 @@ function getOTPCode() {
   return code;
 }
 
-function socialLogin(provider) {
-  showToast(
-    `🔐 ${provider.charAt(0).toUpperCase() + provider.slice(1)} login demo - Would redirect to OAuth`,
-    "info",
-  );
-}
-
-function showToast(message, type = "error") {
-  const toast = document.getElementById("toast");
-  toast.textContent = message;
-  toast.className = `toast ${type} show`;
-  setTimeout(() => {
-    toast.classList.remove("show");
-  }, 3000);
-}
-
-function clearAllErrors() {
-  document
-    .querySelectorAll(".error-msg")
-    .forEach((el) => el.classList.remove("show"));
-}
-
-function validateEmail(email) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-}
-
+// REGISTER FORM HANDLER
 document
   .getElementById("registerFormElement")
   .addEventListener("submit", function (e) {
@@ -164,7 +303,6 @@ document
     const email = document.getElementById("regEmail").value.trim();
     const password = document.getElementById("regPassword").value;
     const confirmPassword = document.getElementById("regConfirmPassword").value;
-    const captchaInput = document.getElementById("regCaptchaInput").value;
 
     let isValid = true;
 
@@ -196,10 +334,9 @@ document
       isValid = false;
     }
 
-    if (!validateCaptcha("reg", captchaInput)) {
-      document.getElementById("regCaptchaError").textContent =
-        "Invalid CAPTCHA code";
-      document.getElementById("regCaptchaError").classList.add("show");
+    // Check behavioral CAPTCHA
+    if (!registerCaptcha || !registerCaptcha.isVerified()) {
+      showToast("⚠️ Please complete human verification", "error");
       isValid = false;
     }
 
@@ -210,11 +347,11 @@ document
       document.getElementById("regEmail").value = "";
       document.getElementById("regPassword").value = "";
       document.getElementById("regConfirmPassword").value = "";
-      refreshCaptcha("reg");
       checkPasswordStrength();
     }
   });
 
+// LOGIN FORM HANDLER
 document
   .getElementById("loginFormElement")
   .addEventListener("submit", function (e) {
@@ -223,7 +360,6 @@ document
 
     const email = document.getElementById("loginEmail").value.trim();
     const password = document.getElementById("loginPassword").value;
-    const captchaInput = document.getElementById("loginCaptchaInput").value;
 
     let isValid = true;
 
@@ -241,14 +377,14 @@ document
       isValid = false;
     }
 
-    if (!validateCaptcha("login", captchaInput)) {
-      document.getElementById("loginCaptchaError").textContent =
-        "Invalid CAPTCHA code";
-      document.getElementById("loginCaptchaError").classList.add("show");
+    // Check behavioral CAPTCHA
+    if (!loginCaptcha || !loginCaptcha.isVerified()) {
+      showToast("⚠️ Please complete human verification", "error");
       isValid = false;
     }
 
     if (isValid) {
+      // Demo: Simulate 2FA requirement for specific email
       if (email === "demo@example.com") {
         require2FA = true;
         pendingLoginData = { email, password };
@@ -261,12 +397,11 @@ document
         showToast("✅ Login successful! Redirecting...", "success");
         document.getElementById("loginEmail").value = "";
         document.getElementById("loginPassword").value = "";
-        document.getElementById("loginCaptchaInput").value = "";
-        refreshCaptcha("login");
       }
     }
   });
 
+// Verify 2FA code
 function verify2FA() {
   const code = getOTPCode();
   if (code === "123456") {
@@ -274,11 +409,9 @@ function verify2FA() {
     document.getElementById("twofaSection").classList.remove("show");
     document.getElementById("loginEmail").value = "";
     document.getElementById("loginPassword").value = "";
-    document.getElementById("loginCaptchaInput").value = "";
     document
       .querySelectorAll(".otp-input")
       .forEach((input) => (input.value = ""));
-    refreshCaptcha("login");
     require2FA = false;
   } else {
     document.getElementById("otpError").textContent =
@@ -287,6 +420,7 @@ function verify2FA() {
   }
 }
 
+// Auto-focus OTP fields and add verification trigger
 document.querySelectorAll(".otp-input").forEach((input, idx) => {
   input.addEventListener("keyup", function (e) {
     if (idx === 5 && this.value.length === 1) {
@@ -295,7 +429,21 @@ document.querySelectorAll(".otp-input").forEach((input, idx) => {
   });
 });
 
-refreshCaptcha("login");
-refreshCaptcha("reg");
-
-console.log("✅ Complete authentication system loaded - Compact version!");
+// Initialize Behavioral CAPTCHAs when page loads
+document.addEventListener("DOMContentLoaded", function () {
+  loginCaptcha = new BehavioralCaptcha(
+    "captchaContainer",
+    "captchaScore",
+    "captchaStatus",
+    "captchaMessage",
+  );
+  registerCaptcha = new BehavioralCaptcha(
+    "regCaptchaContainer",
+    "regCaptchaScore",
+    "regCaptchaStatus",
+    "regCaptchaMessage",
+  );
+  console.log(
+    "✅ Modern Behavioral CAPTCHA active - tracking human interactions",
+  );
+});

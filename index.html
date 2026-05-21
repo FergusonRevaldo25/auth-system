@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, user-scalable=no"
     />
-    <title>Complete Auth System | Login & Register with 2FA</title>
+    <title>Complete Auth System | Modern Behavioral CAPTCHA</title>
     <link
       href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap"
       rel="stylesheet"
@@ -34,6 +34,7 @@
           </div>
         </div>
 
+        <!-- LOGIN FORM -->
         <div id="loginForm" class="form active">
           <form id="loginFormElement">
             <div class="input-group">
@@ -66,25 +67,16 @@
               <div class="error-msg" id="loginPasswordError"></div>
             </div>
 
-            <div class="captcha-container" id="loginCaptcha">
-              <div class="captcha-display">
-                <span class="captcha-code" id="loginCaptchaCode">X7K9P</span>
-                <button
-                  type="button"
-                  class="captcha-refresh"
-                  onclick="refreshCaptcha('login')"
-                >
-                  <i class="fa-solid fa-rotate-right"></i> Refresh
-                </button>
+            <!-- Modern Behavioral CAPTCHA - No text or images needed -->
+            <div class="captcha-container" id="captchaContainer">
+              <div class="captcha-status" id="captchaStatus">
+                <i class="fa-solid fa-shield-haltered"></i>
+                <span id="captchaMessage">Verifying you're human...</span>
               </div>
-              <input
-                type="text"
-                class="captcha-input"
-                id="loginCaptchaInput"
-                placeholder="Enter CAPTCHA code"
-                required
-              />
-              <div class="error-msg" id="loginCaptchaError"></div>
+              <div class="captcha-badge" id="captchaBadge">
+                <i class="fa-solid fa-check-circle"></i> Protected
+              </div>
+              <input type="hidden" id="captchaScore" value="0" />
             </div>
 
             <div class="twofa-section" id="twofaSection">
@@ -145,10 +137,13 @@
               </div>
             </div>
 
-            <button type="submit" class="btn-primary">Sign In</button>
+            <button type="submit" class="btn-primary" id="loginBtn">
+              Sign In
+            </button>
           </form>
         </div>
 
+        <!-- REGISTER FORM -->
         <div id="registerForm" class="form">
           <form id="registerFormElement">
             <div class="input-group">
@@ -220,25 +215,16 @@
               <div class="error-msg" id="regConfirmError"></div>
             </div>
 
-            <div class="captcha-container">
-              <div class="captcha-display">
-                <span class="captcha-code" id="regCaptchaCode">A3F8D</span>
-                <button
-                  type="button"
-                  class="captcha-refresh"
-                  onclick="refreshCaptcha('reg')"
-                >
-                  <i class="fa-solid fa-rotate-right"></i> Refresh
-                </button>
+            <!-- Modern Behavioral CAPTCHA -->
+            <div class="captcha-container" id="regCaptchaContainer">
+              <div class="captcha-status" id="regCaptchaStatus">
+                <i class="fa-solid fa-shield-haltered"></i>
+                <span id="regCaptchaMessage">Verifying you're human...</span>
               </div>
-              <input
-                type="text"
-                class="captcha-input"
-                id="regCaptchaInput"
-                placeholder="Enter CAPTCHA code"
-                required
-              />
-              <div class="error-msg" id="regCaptchaError"></div>
+              <div class="captcha-badge" id="regCaptchaBadge">
+                <i class="fa-solid fa-check-circle"></i> Protected
+              </div>
+              <input type="hidden" id="regCaptchaScore" value="0" />
             </div>
 
             <div class="social-login">
@@ -256,7 +242,9 @@
               </div>
             </div>
 
-            <button type="submit" class="btn-primary">Create Account</button>
+            <button type="submit" class="btn-primary" id="registerBtn">
+              Create Account
+            </button>
           </form>
         </div>
       </div>

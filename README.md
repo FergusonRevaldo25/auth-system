@@ -1,8 +1,6 @@
 # 🔐 Complete Authentication System
 
-A modern, feature-rich authentication UI with glass morphic design, 2FA, CAPTCHA, password strength meter, and social login integration.
-
-![Auth System Demo](https://via.placeholder.com/800x400?text=Authentication+System+Demo)
+A modern, feature-rich authentication UI with **behavioral CAPTCHA** (no text to copy, no images to click), 2FA, password strength meter, and social login integration.
 
 ## 👨‍💻 Author
 
@@ -12,11 +10,11 @@ A modern, feature-rich authentication UI with glass morphic design, 2FA, CAPTCHA
 
 ## ✨ Features
 
-- ✅ **Glass Morphic Design** - Modern blurred background effect with hue rotation
+- ✅ **Glass Morphic Design** - Modern blurred background with hue rotation
 - ✅ **Login & Registration** - Complete forms with real-time validation
 - ✅ **Password Strength Meter** - Real-time password analysis with color coding
 - ✅ **Two-Factor Authentication** - 6-digit OTP verification interface
-- ✅ **CAPTCHA Protection** - Bot prevention with refresh functionality
+- ✅ **Behavioral CAPTCHA** - No text/images - tracks mouse movements, timing, and interactions
 - ✅ **Social Login UI** - Google, Facebook, GitHub buttons (OAuth-ready)
 - ✅ **Password Visibility Toggle** - Show/hide password functionality
 - ✅ **Responsive Design** - Works perfectly on all devices
@@ -24,19 +22,35 @@ A modern, feature-rich authentication UI with glass morphic design, 2FA, CAPTCHA
 - ✅ **Toast Notifications** - Beautiful user feedback messages
 - ✅ **No Dependencies** - Pure HTML/CSS/JS, no frameworks needed
 
+## 🛡️ Modern Behavioral CAPTCHA
+
+Unlike traditional CAPTCHAs that use:
+
+- ❌ Distorted text (bots learned to read)
+- ❌ Image selection (bots got better + human training)
+- ❌ Blurry images (hard for real users)
+
+This system uses **behavioral analysis**:
+
+- ✅ Mouse movement tracking (humans have organic paths)
+- ✅ Timing analysis (bots are too fast/robotic)
+- ✅ Interaction patterns (clicks, keypresses, focus events)
+- ✅ No user friction - works silently in background
+- ✅ Cannot be bypassed by simple scripts
+
 ## 🎯 Demo Credentials
 
 | Feature           | Credentials                                                   |
 | ----------------- | ------------------------------------------------------------- |
 | **2FA Demo**      | Email: `demo@example.com` (any password) → 2FA code: `123456` |
-| **Regular Login** | Any valid email format works (e.g., `user@example.com`)       |
+| **Regular Login** | Any valid email format works                                  |
 | **Registration**  | Complete all fields with valid data                           |
 
 ## 🛠️ Technologies Used
 
 - **HTML5** - Semantic structure
 - **CSS3** - Flexbox, Grid, Animations, Glass morphism
-- **JavaScript** - Vanilla JS (No frameworks)
+- **JavaScript** - Vanilla JS with Behavioral CAPTCHA
 - **Font Awesome 6** - Icons
 - **Google Fonts** - Montserrat font family
 
