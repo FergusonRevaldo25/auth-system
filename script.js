@@ -14,6 +14,7 @@ class BehavioralCaptcha {
     this.scrollEvents = 0;
     this.verified = false;
     this.score = 0;
+    this.interval = null;
 
     this.initTracking();
     this.startAnalysis();
@@ -39,7 +40,7 @@ class BehavioralCaptcha {
     });
 
     // Track keypresses
-    document.addEventListener("keydown", (e) => {
+    document.addEventListener("keydown", () => {
       this.keyPresses++;
     });
 
@@ -75,13 +76,13 @@ class BehavioralCaptcha {
     let score = 0;
 
     // Time spent on page (humans take time)
-    if (timeSpent > 5000) score += 0.2;
-    else if (timeSpent > 3000) score += 0.15;
+    if (timeSpent > 5000) score += 0.25;
+    else if (timeSpent > 3000) score += 0.2;
     else if (timeSpent > 1000) score += 0.1;
 
     // Mouse movement complexity (bots have straight lines)
-    if (mouseComplexity > 30) score += 0.2;
-    else if (mouseComplexity > 15) score += 0.15;
+    if (mouseComplexity > 30) score += 0.25;
+    else if (mouseComplexity > 15) score += 0.2;
     else if (mouseComplexity > 5) score += 0.1;
 
     // Unique mouse positions (human movement is organic)
@@ -89,8 +90,8 @@ class BehavioralCaptcha {
     else if (uniquePositions > 10) score += 0.15;
 
     // User interactions
-    if (this.clicks > 0) score += 0.15;
-    if (this.keyPresses > 5) score += 0.15;
+    if (this.clicks > 0) score += 0.1;
+    if (this.keyPresses > 3) score += 0.1;
     if (this.focusEvents > 0) score += 0.1;
 
     return Math.min(score, 1.0);
@@ -100,41 +101,53 @@ class BehavioralCaptcha {
     // Analyze every 2 seconds
     this.interval = setInterval(() => {
       this.score = this.calculateScore();
-      document.getElementById(this.scoreInputId).value = this.score;
+      const scoreInput = document.getElementById(this.scoreInputId);
+      if (scoreInput) scoreInput.value = this.score;
 
       const statusElement = document.getElementById(this.statusId);
       const messageElement = document.getElementById(this.messageId);
 
       if (this.score >= 0.6 && !this.verified) {
         this.verified = true;
-        statusElement.classList.add("verified");
-        statusElement.innerHTML =
-          '<i class="fa-solid fa-check-circle"></i> <span>Human verified ✓</span>';
-        messageElement.textContent = "Human verified ✓";
+        if (statusElement) {
+          statusElement.classList.add("verified");
+          statusElement.innerHTML =
+            '<i class="fa-solid fa-check-circle"></i> <span>Human verified ✓</span>';
+        }
+        if (messageElement) messageElement.textContent = "Human verified ✓";
         showToast("✓ Human verification passed", "success");
         this.stopAnalysis();
       } else if (this.score < 0.3 && this.score > 0) {
-        statusElement.classList.add("failed");
-        statusElement.innerHTML =
-          '<i class="fa-solid fa-triangle-exclamation"></i> <span>Bot-like behavior detected</span>';
-        messageElement.textContent = "Please interact naturally";
+        if (statusElement) {
+          statusElement.classList.add("failed");
+          statusElement.innerHTML =
+            '<i class="fa-solid fa-triangle-exclamation"></i> <span>Bot-like behavior detected</span>';
+        }
+        if (messageElement)
+          messageElement.textContent = "Please interact naturally";
       } else if (!this.verified && this.score >= 0.3) {
-        statusElement.classList.remove("failed");
-        statusElement.innerHTML =
-          '<i class="fa-solid fa-spinner fa-pulse"></i> <span>Analyzing behavior...</span>';
-        messageElement.textContent = "Verifying you're human...";
+        if (statusElement) {
+          statusElement.classList.remove("failed");
+          statusElement.innerHTML =
+            '<i class="fa-solid fa-spinner fa-pulse"></i> <span>Analyzing behavior...</span>';
+        }
+        if (messageElement)
+          messageElement.textContent = "Verifying you're human...";
       }
 
       // Update badge color based on score
-      const badge = document
-        .getElementById(this.containerId)
-        .querySelector(".captcha-badge");
-      if (this.score >= 0.6) {
-        badge.style.color = "#4caf50";
-      } else if (this.score >= 0.3) {
-        badge.style.color = "#ffaa44";
-      } else {
-        badge.style.color = "rgba(255, 255, 255, 0.5)";
+      const container = document.getElementById(this.containerId);
+      if (container) {
+        const badge = container.querySelector(".captcha-badge");
+        if (badge) {
+          if (this.score >= 0.6) {
+            badge.style.color = "#4caf50";
+          } else if (this.score >= 0.3) {
+            badge.style.color = "#ffaa44";
+          } else {
+            badge.style.color = "rgba(255, 255, 255, 0.5)";
+          }
+        }
       }
     }, 2000);
   }
@@ -142,6 +155,7 @@ class BehavioralCaptcha {
   stopAnalysis() {
     if (this.interval) {
       clearInterval(this.interval);
+      this.interval = null;
     }
   }
 
@@ -154,10 +168,11 @@ class BehavioralCaptcha {
   }
 }
 
-// Initialize CAPTCHA instances after DOM loads
-let loginCaptcha, registerCaptcha;
+// Global CAPTCHA instances
+let loginCaptcha = null;
+let registerCaptcha = null;
 
-// Store generated values
+// Store values
 let require2FA = false;
 let pendingLoginData = null;
 
@@ -336,7 +351,7 @@ document
 
     // Check behavioral CAPTCHA
     if (!registerCaptcha || !registerCaptcha.isVerified()) {
-      showToast("⚠️ Please complete human verification", "error");
+      showToast("⚠️ Please wait - verifying you are human...", "error");
       isValid = false;
     }
 
@@ -379,7 +394,7 @@ document
 
     // Check behavioral CAPTCHA
     if (!loginCaptcha || !loginCaptcha.isVerified()) {
-      showToast("⚠️ Please complete human verification", "error");
+      showToast("⚠️ Please wait - verifying you are human...", "error");
       isValid = false;
     }
 
